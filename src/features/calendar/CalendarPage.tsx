@@ -97,7 +97,6 @@ export function CalendarPage({
                   className={`calendar-cell ${!isSameMonth(date, activeDate) && view === 'month' ? 'outside-month' : ''} ${isToday(date) ? 'is-today' : ''} ${isSameDay(date, activeDate) ? 'is-selected' : ''}`}
                   onClick={() => {
                     onDateChange(date)
-                    if (view === 'month' && window.innerWidth > 900) onViewChange('day')
                   }}
                 >
                   <span className="calendar-date">{format(date, 'd')}</span>

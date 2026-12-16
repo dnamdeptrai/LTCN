@@ -153,11 +153,6 @@ export function FinancePage({
         <div>
           <div className="eyebrow">BỨC TRANH TÀI CHÍNH</div>
           <h2>{format(parseISO(today), 'EEEE, dd MMMM yyyy', { locale: vi })}</h2>
-          {selectedMonth && (
-            <button className="finance-back-button" onClick={returnToYear}>
-              <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
-            </button>
-          )}
         </div>
       </section>
 
@@ -214,8 +209,10 @@ export function FinancePage({
       {selectedMonth ? (
         <section className="panel finance-days-panel">
           <div className="panel-heading">
-            <div><span className="eyebrow">TỪNG NGÀY TRONG THÁNG</span><h3>{reportLabel}</h3></div>
-            <div className="finance-day-legend"><span>+ Thu</span><span>− Chi</span></div>
+            <h3>{reportLabel}</h3>
+            <button className="finance-back-button" onClick={returnToYear}>
+              <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
+            </button>
           </div>
           {selectedDate && (
             <div className="finance-day-details">

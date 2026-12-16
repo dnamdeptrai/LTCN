@@ -233,9 +233,6 @@
 .finance-days-panel, .finance-year-panel { margin-bottom: 16px; }
 .finance-weekdays, .finance-days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .finance-weekdays { margin: 14px 0 7px; color: #969caf; font-size: 9px; font-weight: 700; text-align: center; }
-.finance-day-legend { display: flex; gap: 9px; font-size: 9px; font-weight: 600; }
-.finance-day-legend span:first-child { color: #438d73; }
-.finance-day-legend span:last-child { color: #c96f7f; }
 .finance-days-grid { align-items: stretch; }
 .finance-day-empty { aspect-ratio: 1; }
 .finance-day-card { display: flex; min-width: 0; aspect-ratio: 1; flex-direction: column; justify-content: space-between; gap: 7px; padding: 9px; background: #fff; border: 1px solid #eff0f5; border-radius: 10px; text-align: left; transition: .15s ease; }
