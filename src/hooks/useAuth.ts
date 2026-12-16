@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { getCurrentUser, subscribeToAuthChanges } from '../services/authService'
+import { getCurrentUser, getSessionExpiresAt, signOutUser, subscribeToAuthChanges } from '../services/authService'
 import type { AuthUser } from '../types'
 
 export function useAuth() {
@@ -27,6 +27,27 @@ export function useAuth() {
       unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (!user) return
+    const expiresAt = getSessionExpiresAt() ?? 0
+    if (expiresAt === 0) return
+
+    let timeout = 0
+    function checkExpiration() {
+      const remaining = expiresAt - Date.now()
+      if (remaining <= 0) {
+        void signOutUser().catch((signOutError: unknown) => {
+          setError(signOutError instanceof Error ? signOutError.message : 'Không thể kết thúc phiên đăng nhập.')
+        })
+        return
+      }
+      timeout = window.setTimeout(checkExpiration, Math.min(remaining, 2_000_000_000))
+    }
+
+    checkExpiration()
+    return () => window.clearTimeout(timeout)
+  }, [user])
 
   return { user, isReady, error }
 }

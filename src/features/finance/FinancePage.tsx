@@ -63,7 +63,6 @@ export function FinancePage({
         <div>
           <div className="eyebrow">BỨC TRANH TÀI CHÍNH</div>
           <h2>Tiền của bạn, <span>trong tầm tay.</span></h2>
-          <p>Hiểu dòng tiền để dành chỗ cho những điều quan trọng.</p>
         </div>
         <label className="month-picker">
           <CalendarDays size={16} />
@@ -116,7 +115,7 @@ export function FinancePage({
               </div>
             </div>
           ) : (
-            <EmptyState icon={<Coins size={21} />} title="Chưa có khoản chi nào" text="Biểu đồ sẽ hiện ra sau giao dịch đầu tiên." />
+            <EmptyState icon={<Coins size={21} />} title="Chưa có khoản chi nào" />
           )}
         </div>
 
@@ -125,18 +124,17 @@ export function FinancePage({
             <div><span className="eyebrow">THÊM NHANH</span><h3>Ghi lại một khoản</h3></div>
             <Settings2 size={18} className="muted-icon" />
           </div>
-          <p className="quick-add-copy">Chỉ mất vài giây để giữ dòng tiền luôn rõ ràng.</p>
           <button className="quick-add-option income-option" onClick={() => onAddTransaction('income')}>
             <span><ArrowDownLeft size={18} /></span>
-            <div><strong>Thêm khoản thu</strong><small>Lương, thưởng, thu nhập khác</small></div>
+            <div><strong>Thêm khoản thu</strong></div>
             <Plus size={17} />
           </button>
           <button className="quick-add-option expense-option" onClick={() => onAddTransaction('expense')}>
             <span><ArrowDownRight size={18} /></span>
-            <div><strong>Thêm khoản chi</strong><small>Ăn uống, mua sắm, hóa đơn...</small></div>
+            <div><strong>Thêm khoản chi</strong></div>
             <Plus size={17} />
           </button>
-          <div className="savings-note"><Coins size={17} /><span><strong>Tiết kiệm = Thu nhập − Chi tiêu</strong><small>Con số luôn tự cập nhật theo tháng.</small></span></div>
+          <div className="savings-note"><Coins size={17} /><span><strong>Tiết kiệm = Thu nhập − Chi tiêu</strong></span></div>
         </div>
       </section>
 

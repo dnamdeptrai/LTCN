@@ -71,7 +71,6 @@ export function DashboardPage({
         <div>
           <div className="eyebrow">HÔM NAY, {format(currentDate, 'dd MMMM yyyy', { locale: vi }).toLocaleUpperCase('vi-VN')}</div>
           <h2>Chào {greetingName}, <span>mình bắt đầu nhé.</span></h2>
-          <p>Một chút tập trung hôm nay, một ngày thật trọn vẹn.</p>
         </div>
         <button className="button button-primary" onClick={onAddEvent}><Plus size={17} /> Thêm lịch trình</button>
       </section>
@@ -105,7 +104,6 @@ export function DashboardPage({
             <EmptyState
               icon={<CalendarDays size={21} />}
               title="Hôm nay chưa có lịch"
-              text="Thêm một việc nhỏ để bắt đầu ngày mới."
               action={<button className="text-button" onClick={onAddEvent}>+ Thêm lịch trình</button>}
             />
           )}
@@ -134,7 +132,7 @@ export function DashboardPage({
               ))}
             </div>
           ) : (
-            <EmptyState icon={<Bell size={20} />} title="Tuần này thật thong thả" text="Sự kiện sắp tới sẽ xuất hiện ở đây." />
+            <EmptyState icon={<Bell size={20} />} title="Chưa có sự kiện sắp tới" />
           )}
           <div className="reminder-footer"><Clock3 size={14} /> Nhắc lịch trong 7 ngày tới</div>
         </div>
@@ -144,11 +142,17 @@ export function DashboardPage({
         <div className="panel-heading">
           <div><span className="eyebrow">DÒNG TIỀN GẦN ĐÂY</span><h3>Giao dịch tháng {format(monthDate, 'MM/yyyy')}</h3></div>
           <div className="panel-heading-actions">
-            <button className="button button-soft" onClick={() => onAddTransaction('expense')}><Plus size={15} /> Giao dịch</button>
+            <button className="button button-income" onClick={() => onAddTransaction('income')}><Plus size={15} /> Khoản thu</button>
+            <button className="button button-expense" onClick={() => onAddTransaction('expense')}><Plus size={15} /> Khoản chi</button>
             <button className="text-button" onClick={onOpenFinance}>Xem tất cả <ArrowRight size={15} /></button>
           </div>
         </div>
-        <TransactionTable transactions={transactions.slice(0, 5)} onEdit={onEditTransaction} onDelete={onDeleteTransaction} />
+        <TransactionTable
+          transactions={transactions.slice(0, 5)}
+          summaryTransactions={transactions}
+          onEdit={onEditTransaction}
+          onDelete={onDeleteTransaction}
+        />
       </section>
     </div>
   )

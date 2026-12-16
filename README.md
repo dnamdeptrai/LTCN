@@ -35,6 +35,8 @@ npm run dev
 
 Allowlist được kiểm tra trong Row Level Security của PostgreSQL. Mỗi bản ghi còn bị giới hạn theo `auth.uid()`, vì vậy tài khoản khác không đọc/ghi được dữ liệu cá nhân kể cả khi gọi API trực tiếp. Không bao giờ dùng `service_role` key trong ứng dụng trình duyệt.
 
+Phiên đăng nhập được lưu trên thiết bị và tự đăng xuất sau 30 ngày kể từ lần đăng nhập gần nhất.
+
 ## Chức năng
 
 - Tổng quan lịch hôm nay, tiến độ việc đã hoàn thành và sự kiện trong 7 ngày tiếp theo.
