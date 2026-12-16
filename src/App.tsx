@@ -234,7 +234,7 @@ export default function App() {
         {section === 'finance' && (
           <FinancePage
             month={financeMonth}
-            transactions={selectedTransactions}
+            transactions={transactions}
             onMonthChange={setFinanceMonth}
             onAddTransaction={openTransaction}
             onEditTransaction={(transaction) => setTransactionDialog({ transaction })}

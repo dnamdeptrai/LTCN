@@ -1,9 +1,14 @@
-import { useMemo } from 'react'
-import { format, parseISO } from 'date-fns'
+import { useMemo, useState } from 'react'
+import { addDays, format, getDaysInMonth, parseISO } from 'date-fns'
+import { vi } from 'date-fns/locale'
 import {
   ArrowDownLeft,
   ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Coins,
   Plus,
   Settings2,
@@ -16,7 +21,7 @@ import { chartColors } from '../../constants'
 import { EmptyState } from '../../components/EmptyState'
 import { StatCard } from '../../components/StatCard'
 import type { TransactionRow } from '../../types'
-import { money, monthLabel } from '../../utils/format'
+import { money } from '../../utils/format'
 import { TransactionTable } from './TransactionTable'
 
 type Props = {
@@ -28,6 +33,29 @@ type Props = {
   onDeleteTransaction: (transaction: TransactionRow) => void
 }
 
+type PeriodSummary = {
+  income: number
+  expense: number
+  count: number
+}
+
+function addToSummary(summaries: Map<string, PeriodSummary>, key: string, transaction: TransactionRow) {
+  const summary = summaries.get(key) ?? { income: 0, expense: 0, count: 0 }
+  if (transaction.type === 'income') summary.income += Number(transaction.amount)
+  else summary.expense += Number(transaction.amount)
+  summary.count += 1
+  summaries.set(key, summary)
+}
+
+function summarize(transactions: TransactionRow[]): PeriodSummary {
+  return transactions.reduce<PeriodSummary>((summary, transaction) => {
+    if (transaction.type === 'income') summary.income += Number(transaction.amount)
+    else summary.expense += Number(transaction.amount)
+    summary.count += 1
+    return summary
+  }, { income: 0, expense: 0, count: 0 })
+}
+
 export function FinancePage({
   month,
   transactions,
@@ -36,59 +64,186 @@ export function FinancePage({
   onEditTransaction,
   onDeleteTransaction,
 }: Props) {
-  const totals = useMemo(() => transactions.reduce(
-    (result, transaction) => {
-      if (transaction.type === 'income') result.income += Number(transaction.amount)
-      else result.expense += Number(transaction.amount)
-      return result
-    },
-    { income: 0, expense: 0 },
-  ), [transactions])
+  const [year, setYear] = useState(() => Number(month.slice(0, 4)))
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+
+  const summaries = useMemo(() => {
+    const months = new Map<string, PeriodSummary>()
+    const days = new Map<string, PeriodSummary>()
+    const transactionsByDay = new Map<string, TransactionRow[]>()
+    for (const transaction of transactions) {
+      addToSummary(months, transaction.date.slice(0, 7), transaction)
+      addToSummary(days, transaction.date, transaction)
+      const dayTransactions = transactionsByDay.get(transaction.date) ?? []
+      dayTransactions.push(transaction)
+      transactionsByDay.set(transaction.date, dayTransactions)
+    }
+    return { months, days, transactionsByDay }
+  }, [transactions])
+
+  const yearTransactions = useMemo(
+    () => transactions.filter((transaction) => transaction.date.startsWith(`${year}-`)),
+    [transactions, year],
+  )
+  const monthTransactions = useMemo(
+    () => selectedMonth
+      ? transactions.filter((transaction) => transaction.date.startsWith(selectedMonth))
+      : [],
+    [selectedMonth, transactions],
+  )
+  const reportTransactions = selectedMonth ? monthTransactions : yearTransactions
+  const totals = useMemo(() => summarize(reportTransactions), [reportTransactions])
   const savings = totals.income - totals.expense
   const savingsRate = totals.income > 0 ? (savings / totals.income) * 100 : 0
   const expenseBreakdown = useMemo(() => {
-    const grouped = transactions
+    const grouped = reportTransactions
       .filter((transaction) => transaction.type === 'expense')
       .reduce<Record<string, number>>((result, transaction) => {
         result[transaction.category] = (result[transaction.category] ?? 0) + Number(transaction.amount)
         return result
       }, {})
     return Object.entries(grouped).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value)
-  }, [transactions])
-  const monthDate = parseISO(`${month}-01`)
+  }, [reportTransactions])
+  const monthDate = selectedMonth ? parseISO(`${selectedMonth}-01`) : new Date(year, 0, 1)
+  const reportLabel = selectedMonth ? format(monthDate, 'MMMM yyyy', { locale: vi }) : String(year)
+  const selectedDayTransactions = selectedDate ? summaries.transactionsByDay.get(selectedDate) ?? [] : []
+  const monthDays = selectedMonth
+    ? Array.from({ length: getDaysInMonth(monthDate) }, (_, index) => format(addDays(monthDate, index), 'yyyy-MM-dd'))
+    : []
+
+  function openMonth(monthNumber: number) {
+    const nextMonth = `${year}-${String(monthNumber).padStart(2, '0')}`
+    setSelectedMonth(nextMonth)
+    setSelectedDate(null)
+    onMonthChange(nextMonth)
+  }
+
+  function changeYear(direction: number) {
+    const nextYear = year + direction
+    setYear(nextYear)
+    setSelectedMonth(null)
+    setSelectedDate(null)
+    const currentMonth = /^(0[1-9]|1[0-2])$/.test(month.slice(5, 7)) ? month.slice(5, 7) : '01'
+    onMonthChange(`${nextYear}-${currentMonth}`)
+  }
+
+  function returnToYear() {
+    setSelectedMonth(null)
+    setSelectedDate(null)
+  }
 
   return (
     <div className="page-content">
       <section className="finance-heading-row">
         <div>
-          <div className="eyebrow">BỨC TRANH TÀI CHÍNH</div>
-          <h2>Tiền của bạn, <span>trong tầm tay.</span></h2>
+          <div className="eyebrow">{selectedMonth ? 'CHI TIẾT THU CHI' : 'BỨC TRANH TÀI CHÍNH'}</div>
+          <h2>{selectedMonth ? reportLabel : `Tổng quan năm ${year}`}</h2>
+          {selectedMonth && (
+            <button className="finance-back-button" onClick={returnToYear}>
+              <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
+            </button>
+          )}
         </div>
-        <label className="month-picker">
-          <CalendarDays size={16} />
-          <input type="month" value={month} onChange={(event) => onMonthChange(event.target.value)} />
-        </label>
+        <div className="finance-period-switch" aria-label="Chọn năm">
+          <button className="icon-button" aria-label="Năm trước" onClick={() => changeYear(-1)}><ChevronLeft size={18} /></button>
+          <span>{year}</span>
+          <button className="icon-button" aria-label="Năm tiếp theo" onClick={() => changeYear(1)}><ChevronRight size={18} /></button>
+        </div>
       </section>
 
       <section className="stat-grid finance-stats">
-        <StatCard label="TỔNG THU" value={money(totals.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${transactions.filter((item) => item.type === 'income').length} giao dịch`} />
-        <StatCard label="TỔNG CHI" value={money(totals.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${transactions.filter((item) => item.type === 'expense').length} giao dịch`} />
+        <StatCard label={`TỔNG THU ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${totals.count ? reportTransactions.filter((item) => item.type === 'income').length : 0} khoản thu`} />
+        <StatCard label={`TỔNG CHI ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${reportTransactions.filter((item) => item.type === 'expense').length} khoản chi`} />
         <StatCard label="TIẾT KIỆM CÒN LẠI" value={money(savings)} icon={<Wallet size={18} />} tone={savings < 0 ? 'rose' : 'blue'} footnote={savings < 0 ? 'Chi tiêu vượt quá thu nhập' : 'Tổng thu trừ tổng chi'} />
-        <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${savingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={totals.income ? 'So với tổng thu tháng này' : 'Chưa có khoản thu'} />
+        <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${savingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={totals.income ? `So với tổng thu ${selectedMonth ? 'tháng' : 'năm'}` : 'Chưa có khoản thu'} />
       </section>
 
       {savings < 0 && (
         <div className="budget-alert">
           <TrendingDown size={17} />
-          <span>Tháng này bạn đã chi nhiều hơn thu <strong>{money(Math.abs(savings))}</strong>. Cùng xem lại một vài khoản nhé.</span>
+          <span>{selectedMonth ? 'Tháng này' : 'Năm nay'} bạn đã chi nhiều hơn thu <strong>{money(Math.abs(savings))}</strong>. Cùng xem lại một vài khoản nhé.</span>
         </div>
+      )}
+
+      {selectedMonth ? (
+        <section className="panel finance-days-panel">
+          <div className="panel-heading">
+            <div><span className="eyebrow">TỪNG NGÀY TRONG THÁNG</span><h3>{reportLabel}</h3></div>
+            <CalendarDays size={18} className="muted-icon" />
+          </div>
+          <div className="finance-days-list">
+            {monthDays.map((date) => {
+              const dateObject = parseISO(date)
+              const dayTotals = summaries.days.get(date) ?? { income: 0, expense: 0, count: 0 }
+              const isSelected = selectedDate === date
+              return (
+                <button
+                  className={`finance-day-card${isSelected ? ' selected' : ''}`}
+                  key={date}
+                  aria-expanded={isSelected}
+                  onClick={() => setSelectedDate(isSelected ? null : date)}
+                >
+                  <span className="finance-day-label">
+                    <strong>{format(dateObject, 'dd')}</strong>
+                    <span>{format(dateObject, 'EEEE', { locale: vi })}</span>
+                  </span>
+                  <span className="finance-day-values">
+                    <span className="finance-day-income">Thu <strong>{money(dayTotals.income)}</strong></span>
+                    <span className="finance-day-expense">Chi <strong>{money(dayTotals.expense)}</strong></span>
+                  </span>
+                  <ArrowRight size={15} className="finance-day-arrow" />
+                </button>
+              )
+            })}
+          </div>
+          {selectedDate && (
+            <div className="finance-day-details">
+              <div className="panel-heading">
+                <div><span className="eyebrow">GIAO DỊCH TRONG NGÀY</span><h3>{format(parseISO(selectedDate), 'EEEE, dd MMMM yyyy', { locale: vi })}</h3></div>
+                <span className="chart-caption">{selectedDayTransactions.length} giao dịch</span>
+              </div>
+              {selectedDayTransactions.length ? (
+                <TransactionTable
+                  transactions={selectedDayTransactions}
+                  onEdit={onEditTransaction}
+                  onDelete={onDeleteTransaction}
+                />
+              ) : (
+                <EmptyState icon={<CalendarDays size={20} />} title="Ngày này chưa có giao dịch" />
+              )}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="panel finance-year-panel">
+          <div className="panel-heading">
+            <div><span className="eyebrow">TỔNG QUAN 12 THÁNG</span><h3>Chọn tháng để xem từng ngày</h3></div>
+            <CalendarDays size={18} className="muted-icon" />
+          </div>
+          <div className="finance-month-grid">
+            {Array.from({ length: 12 }, (_, index) => {
+              const monthNumber = index + 1
+              const monthKey = `${year}-${String(monthNumber).padStart(2, '0')}`
+              const monthSummary = summaries.months.get(monthKey) ?? { income: 0, expense: 0, count: 0 }
+              return (
+                <button className="finance-month-card" key={monthKey} onClick={() => openMonth(monthNumber)}>
+                  <span className="finance-month-title">{format(parseISO(`${monthKey}-01`), 'MMMM', { locale: vi })}</span>
+                  <span className="finance-month-total income"><span>Tổng thu</span><strong>{money(monthSummary.income)}</strong></span>
+                  <span className="finance-month-total expense"><span>Tổng chi</span><strong>{money(monthSummary.expense)}</strong></span>
+                  <span className="finance-month-count">{monthSummary.count} giao dịch <ArrowRight size={13} /></span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
       )}
 
       <section className="finance-analysis">
         <div className="panel chart-panel">
           <div className="panel-heading">
             <div><span className="eyebrow">CHI TIÊU THEO DANH MỤC</span><h3>Tiền đi đâu nhỉ?</h3></div>
-            <span className="chart-caption">{monthLabel(monthDate)}</span>
+            <span className="chart-caption">{reportLabel}</span>
           </div>
           {expenseBreakdown.length ? (
             <div className="chart-content">
@@ -136,17 +291,6 @@ export function FinancePage({
           </button>
           <div className="savings-note"><Coins size={17} /><span><strong>Tiết kiệm = Thu nhập − Chi tiêu</strong></span></div>
         </div>
-      </section>
-
-      <section className="panel transactions-panel all-transactions">
-        <div className="panel-heading">
-          <div><span className="eyebrow">SỔ THU CHI</span><h3>Giao dịch tháng {format(monthDate, 'MM/yyyy')}</h3></div>
-          <div className="panel-heading-actions">
-            <button className="button button-soft" onClick={() => onAddTransaction('income')}><Plus size={15} /> Khoản thu</button>
-            <button className="button button-primary" onClick={() => onAddTransaction('expense')}><Plus size={15} /> Khoản chi</button>
-          </div>
-        </div>
-        <TransactionTable transactions={transactions} onEdit={onEditTransaction} onDelete={onDeleteTransaction} />
       </section>
     </div>
   )
