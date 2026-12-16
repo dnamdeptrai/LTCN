@@ -21,11 +21,8 @@ export function subscribeToAuthChanges(onChange: (user: AuthUser | null) => void
   return () => subscription.unsubscribe()
 }
 
-export async function sendMagicLink(email: string, redirectTo: string) {
-  const { error } = await requireSupabase().auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
-  })
+export async function signInWithPassword(email: string, password: string) {
+  const { error } = await requireSupabase().auth.signInWithPassword({ email, password })
   if (error) throw error
 }
 

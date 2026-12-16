@@ -10,7 +10,7 @@ export function ConfigurationScreen() {
         <p>Thêm thông tin Supabase vào biến môi trường để bật đăng nhập và đồng bộ dữ liệu.</p>
         <ol className="setup-steps">
           <li>Tạo dự án Supabase và chạy <code>supabase/migrations/20261216000000_initial_schema.sql</code>.</li>
-          <li>Thêm email của bạn vào bảng <code>allowed_users</code> rồi mời tài khoản đó trong Supabase Auth.</li>
+          <li>Thêm email vào bảng <code>allowed_users</code> và tạo tài khoản có mật khẩu trong Supabase Auth.</li>
           <li>Đặt <code>VITE_SUPABASE_URL</code> và <code>VITE_SUPABASE_ANON_KEY</code> trong <code>.env</code>.</li>
         </ol>
         <div className="config-callout">

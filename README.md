@@ -1,6 +1,6 @@
 # Thảnh Thơi — Quản lý lịch trình & tài chính cá nhân
 
-Ứng dụng React, TypeScript và Vite để quản lý lịch trình, việc cần làm và thu chi cá nhân. Dữ liệu được lưu trên Supabase; Supabase Auth gửi liên kết đăng nhập qua email. Giao diện hỗ trợ ngày/tuần/tháng, điện thoại và máy tính.
+Ứng dụng React, TypeScript và Vite để quản lý lịch trình, việc cần làm và thu chi cá nhân. Dữ liệu được lưu trên Supabase; Supabase Auth xác thực bằng email và mật khẩu. Giao diện hỗ trợ ngày/tuần/tháng, điện thoại và máy tính.
 
 ## Chạy ứng dụng
 
@@ -24,8 +24,8 @@ npm run dev
    insert into public.allowed_users (email) values ('ban@example.com');
    ```
 
-4. Trong **Authentication → Users**, mời email allowlist vào dự án. Tắt **Allow new users to sign up** trong phần cấu hình Auth; chỉ tài khoản được mời mới có thể đăng nhập bằng OTP.
-5. Trong **Authentication → URL Configuration**, đặt Site URL và thêm URL local (`http://localhost:5173`) cùng domain Netlify vào Redirect URLs.
+4. Trong **Authentication → Users**, tạo tài khoản với email allowlist và đặt mật khẩu. Với tài khoản đã tồn tại, cập nhật/đặt mật khẩu trong Supabase Auth. Tắt **Allow new users to sign up**; chỉ tài khoản đã tạo và nằm trong allowlist mới dùng được.
+5. Đăng nhập trong ứng dụng bằng email và mật khẩu vừa tạo.
 6. Sao chép Project URL và publishable/anon key từ **Project Settings → API** vào `.env`:
 
    ```dotenv
