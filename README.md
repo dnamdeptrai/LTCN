@@ -42,7 +42,19 @@ Allowlist được kiểm tra trong Row Level Security của PostgreSQL. Mỗi b
 - Lịch ngày, tuần, tháng; chọn ngày để xem lịch trình.
 - Ghi khoản thu/chi, danh mục, ngày và ghi chú; lọc lịch sử theo tháng.
 - Tự tính tổng thu, tổng chi, tiền tiết kiệm, tỷ lệ tiết kiệm; cảnh báo khi chi vượt thu.
-- Biểu đồ cơ cấu chi tiêu theo danh mục và xuất bản sao dữ liệu JSON.
+- Biểu đồ cơ cấu chi tiêu theo danh mục.
+
+## Cấu trúc mã nguồn
+
+- `src/features/`: màn hình và thành phần theo nghiệp vụ (đăng nhập, lịch, tổng quan, tài chính).
+- `src/components/`: thành phần giao diện dùng chung.
+- `src/services/`: lớp gọi Supabase Auth và CRUD cho lịch trình/giao dịch.
+- `src/hooks/`: trạng thái đăng nhập, tải dữ liệu và tính tổng tài chính.
+- `src/types/`, `src/constants.ts`, `src/utils/`: kiểu dữ liệu, cấu hình dùng chung và hàm định dạng.
+- `src/lib/supabase.ts`: khởi tạo Supabase client ở frontend.
+- `supabase/migrations/`: schema và Row Level Security chạy trên backend Supabase.
+
+Ứng dụng không có server Node riêng: Netlify phục vụ frontend tĩnh, còn Supabase đảm nhiệm Auth, PostgreSQL và phân quyền dữ liệu. Các truy vấn frontend đi qua `src/services/`; quyền truy cập được cưỡng chế ở backend bằng RLS.
 
 ## Kiểm tra và build
 

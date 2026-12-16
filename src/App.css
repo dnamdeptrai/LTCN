@@ -19,7 +19,6 @@
 .privacy-icon { display: grid; grid-row: span 2; width: 31px; height: 31px; place-items: center; color: #50ac90; background: #e6f5ef; border-radius: 9px; }
 .privacy-card strong { color: #525970; font-size: 11px; }
 .privacy-card > span:last-child { color: #a2a7b6; font-size: 9px; }
-.export-button { margin-bottom: 13px; font-size: 12px; }
 .profile-button { display: flex; align-items: center; width: 100%; gap: 10px; padding: 12px 3px 0; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
 .avatar { display: grid; width: 34px; height: 34px; place-items: center; color: #6879e9; background: #edf0ff; border-radius: 11px; font-size: 13px; font-weight: 700; }
 .profile-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
@@ -206,7 +205,7 @@
 .quick-add-option > div { display: grid; flex: 1; gap: 3px; }
 .quick-add-option > div strong { color: #555b70; font-size: 10px; }
 .quick-add-option > div small { color: #a1a6b5; font-size: 9px; }
-.quick-add-option > svg { color: #a5aaba; }
+.quick-add-option > svg { flex: 0 0 auto; color: #a5aaba; }
 .quick-add-option:hover { background: #fafbff; }
 .savings-note { display: flex; align-items: center; gap: 9px; padding: 11px 9px 0; color: #9780d3; }
 .savings-note > span { display: grid; gap: 3px; }
@@ -239,7 +238,6 @@
 .auth-form { display: grid; gap: 8px; margin-top: 24px; }
 .auth-form label { color: #6f7588; font-size: 11px; font-weight: 600; }
 .auth-form input { min-height: 43px; font-size: 12px; }
-.auth-footnote { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 21px !important; color: #a3a8b6 !important; font-size: 10px !important; }
 .auth-success { display: flex; align-items: center; gap: 11px; padding: 13px; margin-top: 23px; color: #4da786; background: #eef9f4; border-radius: 10px; }
 .auth-success > div { display: grid; gap: 3px; }
 .auth-success strong { color: #468f75; font-size: 11px; }
@@ -276,7 +274,6 @@
   .nav-item svg { width: 19px; height: 19px; }
   .nav-count { position: absolute; min-width: 17px; height: 17px; margin: -24px 0 0 26px; font-size: 9px; }
   .privacy-card { display: none; }
-  .export-button { margin-bottom: 15px; }
   .profile-button { flex-direction: column; justify-content: center; padding-top: 12px; gap: 5px; }
   .profile-copy, .logout-icon { display: none; }
   .main-area { margin-left: 70px; }
@@ -296,7 +293,6 @@
   .nav-item svg { width: 18px; height: 18px; }
   .nav-count { position: static; min-width: 21px; height: 21px; margin: 0 0 0 auto; font-size: 10px; }
   .privacy-card { display: grid; }
-  .export-button { justify-content: flex-start; margin-bottom: 13px; font-size: 12px; }
   .profile-button { flex-direction: row; justify-content: flex-start; padding-top: 12px; gap: 10px; }
   .profile-copy { display: grid; }
   .logout-icon { display: block; }
