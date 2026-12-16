@@ -1,0 +1,149 @@
+================================================================================
+TÀI LIỆU MÔ TẢ HỆ THỐNG QUẢN LÝ LỊCH TRÌNH & TÀI CHÍNH CÁ NHÂN
+Mục đích: Sử dụng cá nhân | Nền tảng triển khai: Netlify (Static Hosting)
+================================================================================
+
+1. TỔNG QUAN HỆ THỐNG
+Hệ thống là một ứng dụng web (Single Page Application - SPA) hoạt động mượt mà trên cả máy tính và điện thoại, giúp cá nhân hóa việc quản lý thời gian (lịch trình, công việc) và kiểm soát dòng tiền hàng tháng (tự động tính toán tổng thu, tổng chi và khoản tiền tiết kiệm còn lại). 
+Vì mục đích sử dụng cá nhân và deploy miễn phí trên Netlify, hệ thống được tối ưu theo hướng gọn nhẹ, bảo mật dữ liệu riêng tư và tốc độ tải trang tức thì.
+
+--------------------------------------------------------------------------------
+2. CÔNG NGHỆ SỬ DỤNG (TECH STACK)
+Để tối ưu hóa cho việc deploy lên Netlify và dễ dàng bảo trì:
+
+A. Frontend (Giao diện & Xử lý logic chính):
+- Core Framework: React.js (khởi tạo bằng Vite để đạt tốc độ build nhanh nhất) hoặc Vue.js.
+- Ngôn ngữ: TypeScript hoặc JavaScript (ES6+).
+- Styling (Giao diện): Tailwind CSS (giúp thiết kế giao diện hiện đại, hỗ trợ Dark Mode và Responsive trên điện thoại cực nhanh).
+- Thư viện biểu đồ: Chart.js hoặc Recharts (hiển thị trực quan tỷ lệ Thu - Chi - Tiết kiệm).
+- Thư viện lịch: FullCalendar hoặc tự xây dựng component Lịch tuần/tháng đơn giản với thư viện xử lý ngày tháng `date-fns` hoặc `dayjs`.
+- Icons: Lucide React hoặc Heroicons.
+
+B. Lưu trữ dữ liệu (Database & Storage) - Chọn 1 trong 2 phương án:
+- Phương án 1 (Thuần Frontend - Siêu nhẹ, không cần Server):
+  + Sử dụng `LocalStorage` hoặc `IndexedDB` của trình duyệt để lưu dữ liệu trực tiếp trên máy.
+  + Tích hợp tính năng "Export/Import file JSON hoặc CSV" để sao lưu (backup) dữ liệu thủ công và chuyển đổi giữa các thiết bị.
+- Phương án 2 (Đồng bộ đám mây - Khuyên dùng nếu dùng cả điện thoại & máy tính):
+  + Sử dụng **Supabase** (PostgreSQL) hoặc **Firebase** (Firestore) gói miễn phí.
+  + Tích hợp xác thực (Authentication) chỉ cho phép duy nhất tài khoản email của bạn đăng nhập và đọc/ghi dữ liệu (Row Level Security).
+
+C. Nền tảng Triển khai (Hosting & CI/CD):
+- GitHub / GitLab: Lưu trữ mã nguồn.
+- Netlify: Tự động build và deploy mỗi khi bạn cập nhật code lên GitHub.
+
+--------------------------------------------------------------------------------
+3. CÁC TÍNH NĂNG CỐT LÕI CỦA HỆ THỐNG
+
+A. Phân hệ 1: Quản lý Lịch trình Cá nhân
+- Xem lịch theo Ngày / Tuần / Tháng.
+- Thêm/Sửa/Xóa sự kiện, công việc cần làm (To-do list).
+- Phân loại công việc theo mức độ ưu tiên hoặc nhãn màu (Công việc, Cá nhân, Học tập, Sức khỏe).
+- Đánh dấu hoàn thành công việc và theo dõi tiến độ trong ngày.
+- Nhắc nhở các sự kiện quan trọng sắp diễn ra trong ngày/tuần.
+
+B. Phân hệ 2: Quản lý Thu Chi & Tiết Kiệm Hàng Tháng
+- Bộ lọc theo Tháng/Năm (ví dụ: Tháng 12/2026) để xem lại lịch sử tài chính.
+- Nhập giao dịch nhanh: Số tiền, Loại giao dịch (Thu nhập / Chi tiêu), Danh mục (Lương, Thưởng, Ăn uống, Di chuyển, Hóa đơn, Mua sắm...), Ngày giao dịch, Ghi chú.
+- Bảng tổng hợp tự động (Dashboard Tài chính):
+  + Tổng Thu (Total Income): Cộng dồn toàn bộ các khoản thu trong tháng.
+  + Tổng Chi (Total Expense): Cộng dồn toàn bộ các khoản chi trong tháng.
+  + Tiền Tiết Kiệm (Savings): Tự động tính theo công thức:
+    `Tiền Tiết Kiệm = Tổng Thu - Tổng Chi`
+  + Tỷ lệ tiết kiệm (%): `(Tiền Tiết Kiệm / Tổng Thu) * 100%` (Cảnh báo bằng màu đỏ nếu Tổng Chi vượt quá Tổng Thu).
+- Biểu đồ phân tích: Biểu đồ tròn thể hiện cơ cấu các khoản chi tiêu chiếm tỷ trọng lớn nhất trong tháng.
+
+--------------------------------------------------------------------------------
+4. CÁCH THỨC XÂY DỰNG (QUY TRÌNH TỪ A ĐẾN Z)
+
+Bước 1: Khởi tạo dự án
+- Cài đặt Node.js trên máy tính.
+- Mở Terminal và chạy lệnh tạo dự án React với Vite:
+  `npm create vite@latest personal-manager -- --template react`
+- Cài đặt các thư viện cần thiết:
+  `npm install tailwindcss lucide-react dayjs recharts`
+
+Bước 2: Thiết kế cấu trúc dữ liệu (Data Schema)
+- Đối tượng Lịch trình (Event):
+  `{ id, title, date, startTime, endTime, category, isCompleted, note }`
+- Đối tượng Giao dịch (Transaction):
+  `{ id, type: 'income' | 'expense', amount, category, date, monthYear, note }`
+
+Bước 3: Xây dựng giao diện & Logic xử lý
+- Chia giao diện thành 2 Tab chính hoặc 1 Dashboard tổng hợp:
+  + Cột trái/Trên: Tổng quan Lịch trình hôm nay & Lịch tháng.
+  + Cột phải/Dưới: Thẻ thống kê (Tổng Thu - Tổng Chi - Tiết Kiệm) và Danh sách giao dịch thu chi.
+- Viết hàm tính toán tự động (sử dụng `useMemo` trong React) để mỗi khi thêm/xóa một khoản thu hoặc chi, con số Tổng Thu, Tổng Chi và Tiết Kiệm cập nhật ngay lập tức.
+
+Bước 4: Kiểm thử (Testing)
+- Chạy `npm run dev` để kiểm tra giao diện trên trình duyệt.
+- Dùng chế độ Inspect (F12) để kiểm tra hiển thị trên màn hình điện thoại (Mobile Responsive).
+
+--------------------------------------------------------------------------------
+5. YÊU CẦU ĐẦY ĐỦ ĐỂ PUSH LÊN NETLIFY (KHÔNG BỊ LỖI)
+
+Để Netlify build và chạy ứng dụng mượt mà, dự án BẮT BUỘC phải đáp ứng các cấu hình sau:
+
+1. File `package.json`:
+   Phải có đầy đủ các lệnh build chuẩn:
+   ```json
+   "scripts": {
+     "dev": "vite",
+     "build": "vite build",
+     "preview": "vite preview"
+   }
+   ```
+
+2. File cấu hình điều hướng `_redirects` (Rất quan trọng cho React/Vue):
+   - Tạo một file tên là `_redirects` (không có đuôi mở rộng) nằm trong thư mục `public/` (tức là `public/_redirects`).
+   - Nội dung bên trong file này chỉ gồm 1 dòng duy nhất:
+     `/*    /index.html   200`
+   - Tác dụng: Giúp tránh lỗi "404 Page Not Found" khi bạn tải lại trang (F5) ở các đường dẫn con trên Netlify.
+
+3. File cấu hình `netlify.toml` (Tùy chọn nhưng khuyên dùng để chuẩn hóa):
+   - Tạo file `netlify.toml` ở thư mục gốc của dự án với nội dung:
+     ```toml
+     [build]
+       command = "npm run build"
+       publish = "dist"
+
+     [[redirects]]
+       from = "/*"
+       to = "/index.html"
+       status = 200
+     ```
+
+4. Biến môi trường (Environment Variables - Nếu dùng Firebase/Supabase):
+   - Tuyệt đối không đưa API Key trực tiếp lên GitHub công khai. Lưu chúng trong file `.env` ở máy cá nhân (ví dụ: `VITE_SUPABASE_URL=...`).
+   - Đảm bảo file `.gitignore` có chứa dòng `.env` và `node_modules`.
+   - Khi deploy lên Netlify, vào mục: `Site configuration > Environment variables` trên giao diện web của Netlify để nhập lại các biến này.
+
+--------------------------------------------------------------------------------
+6. CÁC BƯỚC ĐƯA HỆ THỐNG LÊN NETLIFY (DEPLOY)
+
+Bước 1: Đưa code lên GitHub
+- Tạo một Repository mới trên GitHub (nên chọn chế độ Private để bảo mật).
+- Chạy các lệnh sau tại thư mục dự án:
+  `git init`
+  `git add .`
+  `git commit -m "Khoi tao he thong quan ly ca nhan"`
+  `git branch -M main`
+  `git remote add origin <link-github-cua-ban>`
+  `git push -u origin main`
+
+Bước 2: Kết nối với Netlify
+- Truy cập `app.netlify.com` và đăng nhập bằng tài khoản GitHub.
+- Chọn **Add new site** -> **Import an existing project**.
+- Chọn **GitHub** -> Tìm và chọn tên Repository bạn vừa tạo.
+
+Bước 3: Cấu hình Build trên Netlify
+- Branch to deploy: `main`
+- Build command: `npm run build`
+- Publish directory: `dist`
+- (Nếu có dùng Database đám mây, bấm **Add environment variables** để điền key).
+- Bấm nút **Deploy site**.
+
+Bước 4: Hoàn tất & Sử dụng
+- Chờ khoảng 1-2 phút để Netlify build xong. Bạn sẽ nhận được một đường link dạng `https://ten-du-an.netlify.app`.
+- Bạn có thể đổi tên miền miễn phí trong phần `Domain management` -> `Options` -> `Edit site name`.
+- Mẹo sử dụng trên điện thoại: Mở link web trên Safari (iPhone) hoặc Chrome (Android), chọn **"Thêm vào màn hình chính" (Add to Home Screen)** để sử dụng như một ứng dụng di động thực thụ.
+================================================================================
