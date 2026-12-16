@@ -211,7 +211,7 @@ export function FinancePage({
           <div className="panel-heading">
             <h3>{reportLabel}</h3>
             <button className="finance-back-button" onClick={returnToYear}>
-              <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
+              <ArrowLeft size={14} /> quay lại
             </button>
           </div>
           {selectedDate && (
