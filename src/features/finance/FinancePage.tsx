@@ -102,8 +102,6 @@ export function FinancePage({
   )
   const reportTransactions = selectedMonth ? monthTransactions : yearTransactions
   const totals = useMemo(() => summarize(reportTransactions), [reportTransactions])
-  const savings = totals.income - totals.expense
-  const savingsRate = totals.income > 0 ? (savings / totals.income) * 100 : 0
   const expenseBreakdown = useMemo(() => {
     const grouped = reportTransactions
       .filter((transaction) => transaction.type === 'expense')
@@ -119,6 +117,9 @@ export function FinancePage({
   const todayTransactions = transactions.filter((transaction) => transaction.date === today)
   const todayIncomeTransactions = todayTransactions.filter((transaction) => transaction.type === 'income')
   const todayExpenseTransactions = todayTransactions.filter((transaction) => transaction.type === 'expense')
+  const todaySummary = summaries.days.get(today) ?? { income: 0, expense: 0, count: 0 }
+  const todaySavings = todaySummary.income - todaySummary.expense
+  const todaySavingsRate = todaySummary.income > 0 ? (todaySavings / todaySummary.income) * 100 : 0
   const monthDays = selectedMonth
     ? Array.from({ length: getDaysInMonth(monthDate) }, (_, index) => format(addDays(monthDate, index), 'yyyy-MM-dd'))
     : []
@@ -150,33 +151,28 @@ export function FinancePage({
     <div className="page-content">
       <section className="finance-heading-row">
         <div>
-          <div className="eyebrow">{selectedMonth ? 'CHI TIẾT THU CHI' : 'BỨC TRANH TÀI CHÍNH'}</div>
-          <h2>{selectedMonth ? reportLabel : 'Ngày'}</h2>
+          <div className="eyebrow">BỨC TRANH TÀI CHÍNH</div>
+          <h2>{format(parseISO(today), 'EEEE, dd MMMM yyyy', { locale: vi })}</h2>
           {selectedMonth && (
             <button className="finance-back-button" onClick={returnToYear}>
               <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
             </button>
           )}
         </div>
-        <div className="finance-period-switch" aria-label="Chọn năm">
-          <button className="icon-button" aria-label="Năm trước" onClick={() => changeYear(-1)}><ChevronLeft size={18} /></button>
-          <span>{year}</span>
-          <button className="icon-button" aria-label="Năm tiếp theo" onClick={() => changeYear(1)}><ChevronRight size={18} /></button>
-        </div>
       </section>
 
       <section className="finance-overview-top">
         <div className="finance-top-left">
           <div className="stat-grid finance-stats finance-top-stats">
-            <StatCard label={`TỔNG THU ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${reportTransactions.filter((item) => item.type === 'income').length} khoản thu`} />
-            <StatCard label={`TỔNG CHI ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${reportTransactions.filter((item) => item.type === 'expense').length} khoản chi`} />
-            <StatCard label="TIẾT KIỆM CÒN LẠI" value={money(savings)} icon={<Wallet size={18} />} tone={savings < 0 ? 'rose' : 'blue'} footnote={savings < 0 ? 'Chi tiêu vượt quá thu nhập' : 'Tổng thu trừ tổng chi'} />
-            <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${savingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={totals.income ? `So với tổng thu ${selectedMonth ? 'tháng' : 'năm'}` : 'Chưa có khoản thu'} />
+            <StatCard label="TỔNG THU HÔM NAY" value={money(todaySummary.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${todayIncomeTransactions.length} khoản thu`} />
+            <StatCard label="TỔNG CHI HÔM NAY" value={money(todaySummary.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${todayExpenseTransactions.length} khoản chi`} />
+            <StatCard label="TIẾT KIỆM HÔM NAY" value={money(todaySavings)} icon={<Wallet size={18} />} tone={todaySavings < 0 ? 'rose' : 'blue'} footnote="Tổng thu trừ tổng chi" />
+            <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${todaySavingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={todaySummary.income ? 'So với tổng thu hôm nay' : 'Chưa có khoản thu'} />
           </div>
-          {savings < 0 && (
+          {todaySavings < 0 && (
             <div className="budget-alert">
               <TrendingDown size={17} />
-              <span>{selectedMonth ? 'Tháng này' : 'Năm nay'} bạn đã chi nhiều hơn thu <strong>{money(Math.abs(savings))}</strong>.</span>
+              <span>Hôm nay bạn đã chi nhiều hơn thu <strong>{money(Math.abs(todaySavings))}</strong>.</span>
             </div>
           )}
         </div>
@@ -186,7 +182,6 @@ export function FinancePage({
             <div>
               <span className="eyebrow">GIAO DỊCH TRONG NGÀY</span>
               <h3>Thu chi hôm nay</h3>
-              <span className="finance-today-date">{format(parseISO(today), 'EEEE, dd MMMM yyyy', { locale: vi })}</span>
             </div>
             <div className="panel-heading-actions">
               <button className="button button-income" onClick={() => onAddTransaction('income')}><Plus size={14} /> Thêm khoản thu</button>
@@ -278,7 +273,11 @@ export function FinancePage({
         <section className="panel finance-year-panel">
           <div className="panel-heading">
             <div><span className="eyebrow">TỔNG QUAN 12 THÁNG</span><h3>Chọn tháng để xem từng ngày</h3></div>
-            <CalendarDays size={18} className="muted-icon" />
+            <div className="finance-period-switch" aria-label="Chọn năm">
+              <button className="icon-button" aria-label="Năm trước" onClick={() => changeYear(-1)}><ChevronLeft size={18} /></button>
+              <span>{year}</span>
+              <button className="icon-button" aria-label="Năm tiếp theo" onClick={() => changeYear(1)}><ChevronRight size={18} /></button>
+            </div>
           </div>
           <div className="finance-month-grid">
             {Array.from({ length: 12 }, (_, index) => {

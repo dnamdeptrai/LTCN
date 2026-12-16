@@ -207,7 +207,6 @@
 .finance-today-panel .panel-heading { align-items: flex-start; }
 .finance-today-panel .panel-heading-actions { display: grid; gap: 6px; }
 .finance-today-panel .panel-heading-actions .button { min-height: 32px; padding: 0 9px; font-size: 9px; }
-.finance-today-date { display: block; margin-top: 4px; color: #9da2b1; font-size: 9px; text-transform: capitalize; }
 .finance-today-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
 .finance-today-column { min-width: 0; }
 .finance-today-column h4 { padding-bottom: 8px; margin: 0; border-bottom: 1px solid #eef0f5; font: 700 10px 'Manrope', sans-serif; }
