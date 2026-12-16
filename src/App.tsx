@@ -12,7 +12,6 @@ import { AppShell } from './components/AppShell'
 import { LoadingScreen } from './components/LoadingScreen'
 import { useAuth } from './hooks/useAuth'
 import { usePersonalData } from './hooks/usePersonalData'
-import { useFinanceSummary } from './hooks/useFinanceSummary'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventFormModal } from './features/calendar/EventFormModal'
 import { DashboardPage } from './features/dashboard/DashboardPage'
@@ -56,11 +55,6 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [operationError, setOperationError] = useState('')
 
-  const selectedTransactions = useMemo(
-    () => transactions.filter((transaction) => transaction.date.startsWith(financeMonth)),
-    [transactions, financeMonth],
-  )
-  const { totals, savings, savingsRate } = useFinanceSummary(selectedTransactions)
   const todayEvents = useMemo(() => events
     .filter((event) => event.date === today)
     .sort((a, b) => a.start_time.localeCompare(b.start_time)), [events])
@@ -198,20 +192,14 @@ export default function App() {
       >
         {section === 'overview' && (
           <DashboardPage
-            month={financeMonth}
             todayEvents={todayEvents}
             upcomingEvents={upcomingEvents}
-            transactions={selectedTransactions}
-            income={totals.income}
-            expense={totals.expense}
-            savings={savings}
-            savingsRate={savingsRate}
+            transactions={transactions}
             onAddEvent={() => openEvent()}
             onToggleEvent={(event) => void toggleEvent(event)}
             onEditEvent={(event) => openEvent(event)}
             onDeleteEvent={(event) => void deleteEvent(event)}
             onOpenCalendar={openCalendar}
-            onOpenFinance={() => setSection('finance')}
             onAddTransaction={openTransaction}
             onEditTransaction={(transaction) => setTransactionDialog({ transaction })}
             onDeleteTransaction={(transaction) => void deleteTransaction(transaction)}

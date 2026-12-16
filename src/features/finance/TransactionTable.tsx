@@ -9,16 +9,23 @@ import { EmptyState } from '../../components/EmptyState'
 type Props = {
   transactions: TransactionRow[]
   summaryTransactions?: TransactionRow[]
+  emptyMessage?: string
   onEdit: (transaction: TransactionRow) => void
   onDelete: (transaction: TransactionRow) => void
 }
 
-export function TransactionTable({ transactions, summaryTransactions = transactions, onEdit, onDelete }: Props) {
+export function TransactionTable({
+  transactions,
+  summaryTransactions = transactions,
+  emptyMessage = 'Chưa có giao dịch trong tháng này',
+  onEdit,
+  onDelete,
+}: Props) {
   if (!transactions.length) {
     return (
       <EmptyState
         icon={<Search size={20} />}
-        title="Chưa có giao dịch trong tháng này"
+        title={emptyMessage}
       />
     )
   }

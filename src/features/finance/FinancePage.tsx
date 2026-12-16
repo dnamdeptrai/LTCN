@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { addDays, format, getDaysInMonth, parseISO } from 'date-fns'
+import { addDays, format, getDay, getDaysInMonth, parseISO } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import {
   ArrowDownLeft,
@@ -39,12 +39,20 @@ type PeriodSummary = {
   count: number
 }
 
+const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
 function addToSummary(summaries: Map<string, PeriodSummary>, key: string, transaction: TransactionRow) {
   const summary = summaries.get(key) ?? { income: 0, expense: 0, count: 0 }
   if (transaction.type === 'income') summary.income += Number(transaction.amount)
   else summary.expense += Number(transaction.amount)
   summary.count += 1
   summaries.set(key, summary)
+}
+
+function compactMoney(amount: number) {
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}tr`
+  if (amount >= 1_000) return `${(amount / 1_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}k`
+  return String(amount)
 }
 
 function summarize(transactions: TransactionRow[]): PeriodSummary {
@@ -111,6 +119,8 @@ export function FinancePage({
   const monthDays = selectedMonth
     ? Array.from({ length: getDaysInMonth(monthDate) }, (_, index) => format(addDays(monthDate, index), 'yyyy-MM-dd'))
     : []
+  const leadingDays = selectedMonth ? (getDay(monthDate) + 6) % 7 : 0
+  const trailingDays = selectedMonth ? (7 - ((leadingDays + monthDays.length) % 7)) % 7 : 0
 
   function openMonth(monthNumber: number) {
     const nextMonth = `${year}-${String(monthNumber).padStart(2, '0')}`
@@ -170,35 +180,13 @@ export function FinancePage({
         <section className="panel finance-days-panel">
           <div className="panel-heading">
             <div><span className="eyebrow">TỪNG NGÀY TRONG THÁNG</span><h3>{reportLabel}</h3></div>
-            <CalendarDays size={18} className="muted-icon" />
-          </div>
-          <div className="finance-days-list">
-            {monthDays.map((date) => {
-              const dateObject = parseISO(date)
-              const dayTotals = summaries.days.get(date) ?? { income: 0, expense: 0, count: 0 }
-              const isSelected = selectedDate === date
-              return (
-                <button
-                  className={`finance-day-card${isSelected ? ' selected' : ''}`}
-                  key={date}
-                  aria-expanded={isSelected}
-                  onClick={() => setSelectedDate(isSelected ? null : date)}
-                >
-                  <span className="finance-day-label">
-                    <strong>{format(dateObject, 'dd')}</strong>
-                    <span>{format(dateObject, 'EEEE', { locale: vi })}</span>
-                  </span>
-                  <span className="finance-day-values">
-                    <span className="finance-day-income">Thu <strong>{money(dayTotals.income)}</strong></span>
-                    <span className="finance-day-expense">Chi <strong>{money(dayTotals.expense)}</strong></span>
-                  </span>
-                  <ArrowRight size={15} className="finance-day-arrow" />
-                </button>
-              )
-            })}
+            <div className="finance-day-legend"><span>+ Thu</span><span>− Chi</span></div>
           </div>
           {selectedDate && (
             <div className="finance-day-details">
+              <button className="finance-back-button" onClick={() => setSelectedDate(null)}>
+                <ArrowLeft size={14} /> Quay lại chọn ngày
+              </button>
               <div className="panel-heading">
                 <div><span className="eyebrow">GIAO DỊCH TRONG NGÀY</span><h3>{format(parseISO(selectedDate), 'EEEE, dd MMMM yyyy', { locale: vi })}</h3></div>
                 <span className="chart-caption">{selectedDayTransactions.length} giao dịch</span>
@@ -213,6 +201,37 @@ export function FinancePage({
                 <EmptyState icon={<CalendarDays size={20} />} title="Ngày này chưa có giao dịch" />
               )}
             </div>
+          )}
+          {!selectedDate && (
+            <>
+              <div className="finance-weekdays" aria-hidden="true">
+                {weekdays.map((weekday) => <span key={weekday}>{weekday}</span>)}
+              </div>
+              <div className="finance-days-grid">
+                {Array.from({ length: leadingDays }, (_, index) => <span className="finance-day-empty" key={`before-${index}`} />)}
+                {monthDays.map((date) => {
+                  const dateObject = parseISO(date)
+                  const dayTotals = summaries.days.get(date) ?? { income: 0, expense: 0, count: 0 }
+                  const accessibleDate = format(dateObject, 'EEEE, dd MMMM yyyy', { locale: vi })
+                  return (
+                    <button
+                      className="finance-day-card"
+                      key={date}
+                      aria-label={`${accessibleDate}. Thu ${money(dayTotals.income)}. Chi ${money(dayTotals.expense)}.`}
+                      title={`Thu ${money(dayTotals.income)} · Chi ${money(dayTotals.expense)}`}
+                      onClick={() => setSelectedDate(date)}
+                    >
+                      <span className="finance-day-number">{format(dateObject, 'd')}</span>
+                      <span className="finance-day-values">
+                        <span className="finance-day-income">+{compactMoney(dayTotals.income)}</span>
+                        <span className="finance-day-expense">−{compactMoney(dayTotals.expense)}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+                {Array.from({ length: trailingDays }, (_, index) => <span className="finance-day-empty" key={`after-${index}`} />)}
+              </div>
+            </>
           )}
         </section>
       ) : (
