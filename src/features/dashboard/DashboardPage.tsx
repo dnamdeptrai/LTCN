@@ -21,7 +21,6 @@ import { EventListItem } from '../calendar/EventListItem'
 import { TransactionTable } from '../finance/TransactionTable'
 
 type Props = {
-  greetingName: string
   month: string
   todayEvents: EventRow[]
   upcomingEvents: EventRow[]
@@ -42,7 +41,6 @@ type Props = {
 }
 
 export function DashboardPage({
-  greetingName,
   month,
   todayEvents,
   upcomingEvents,
@@ -69,10 +67,14 @@ export function DashboardPage({
     <div className="page-content">
       <section className="welcome-row">
         <div>
-          <div className="eyebrow">HÔM NAY, {format(currentDate, 'dd MMMM yyyy', { locale: vi }).toLocaleUpperCase('vi-VN')}</div>
-          <h2>Chào {greetingName}, <span>mình bắt đầu nhé.</span></h2>
+          <div className="eyebrow">HÔM NAY · {format(currentDate, 'yyyy')}</div>
+          <h2>{format(currentDate, 'EEEE, dd MMMM', { locale: vi })}</h2>
         </div>
-        <button className="button button-primary" onClick={onAddEvent}><Plus size={17} /> Thêm lịch trình</button>
+        <div className="welcome-actions">
+          <button className="button button-income" onClick={() => onAddTransaction('income')}><Plus size={15} /> Thêm khoản thu</button>
+          <button className="button button-expense" onClick={() => onAddTransaction('expense')}><Plus size={15} /> Thêm khoản chi</button>
+          <button className="button button-primary" onClick={onAddEvent}><Plus size={17} /> Thêm lịch trình</button>
+        </div>
       </section>
 
       <section className="stat-grid" aria-label="Tổng quan tài chính tháng này">
@@ -142,8 +144,6 @@ export function DashboardPage({
         <div className="panel-heading">
           <div><span className="eyebrow">DÒNG TIỀN GẦN ĐÂY</span><h3>Giao dịch tháng {format(monthDate, 'MM/yyyy')}</h3></div>
           <div className="panel-heading-actions">
-            <button className="button button-income" onClick={() => onAddTransaction('income')}><Plus size={15} /> Khoản thu</button>
-            <button className="button button-expense" onClick={() => onAddTransaction('expense')}><Plus size={15} /> Khoản chi</button>
             <button className="text-button" onClick={onOpenFinance}>Xem tất cả <ArrowRight size={15} /></button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { listEvents } from '../services/eventService'
 import { listTransactions } from '../services/transactionService'
 import type { EventRow, TransactionRow } from '../types'
+import { errorMessage } from '../utils/errorMessage'
 
 async function fetchPersonalData() {
   const [events, transactions] = await Promise.all([listEvents(), listTransactions()])
@@ -21,7 +22,7 @@ export function usePersonalData(userId?: string) {
       setTransactions(data.transactions)
       setError('')
     } catch (loadError: unknown) {
-      setError(loadError instanceof Error ? loadError.message : 'Không thể tải dữ liệu.')
+      setError(errorMessage(loadError, 'Không thể tải dữ liệu.'))
     }
   }, [userId])
 
@@ -36,7 +37,7 @@ export function usePersonalData(userId?: string) {
         setError('')
       })
       .catch((loadError: unknown) => {
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Không thể tải dữ liệu.')
+        if (active) setError(errorMessage(loadError, 'Không thể tải dữ liệu.'))
       })
     return () => { active = false }
   }, [userId])

@@ -40,6 +40,7 @@
 .welcome-row h2, .finance-heading-row h2 { margin: 7px 0 5px; font: 700 23px 'Manrope', sans-serif; letter-spacing: -.75px; }
 .welcome-row h2 span, .finance-heading-row h2 span { color: #9299ac; font-weight: 500; }
 .welcome-row p, .finance-heading-row p { margin: 0; color: #9298aa; font-size: 12px; }
+.welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .button { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid transparent; border-radius: 9px; font-size: 11px; font-weight: 600; white-space: nowrap; transition: .16s ease; }
 .button-primary { color: #fff; background: #697cf1; box-shadow: 0 5px 12px #697cf124; }
 .button-primary:hover { background: #586be0; box-shadow: 0 7px 16px #697cf13b; }
@@ -234,16 +235,16 @@
 .modal { width: min(100%, 495px); max-height: min(90vh, 760px); overflow-y: auto; padding: 21px; background: #fff; border: 1px solid #eff0f5; border-radius: 15px; box-shadow: 0 18px 70px #171a2f30; }
 .modal-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
 .modal-heading h2 { margin: 0; color: #34394f; font: 700 16px 'Manrope', sans-serif; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 12px; }
-.field { display: grid; gap: 6px; color: #70768a; font-size: 10px; font-weight: 600; }
-.field input, .field select, .field textarea, .auth-form input { width: 100%; min-height: 38px; padding: 9px 10px; color: #50566b; background: #fff; border: 1px solid #e8eaf0; border-radius: 8px; font-size: 11px; font-weight: 400; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }
+.field { display: grid; min-width: 0; gap: 6px; color: #70768a; font-size: 10px; font-weight: 600; }
+.field input, .field select, .field textarea, .auth-form input { width: 100%; min-width: 0; max-width: 100%; min-height: 38px; padding: 9px 10px; color: #50566b; background: #fff; border: 1px solid #e8eaf0; border-radius: 8px; font-size: 11px; font-weight: 400; }
 .field input::placeholder, .field textarea::placeholder, .auth-form input::placeholder { color: #b8bdc9; }
 .field textarea { resize: vertical; }
 .full-field { grid-column: 1 / -1; }
 .form-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; padding-top: 8px; margin-top: 3px; border-top: 1px solid #f0f1f5; }
 .form-actions .button { min-height: 35px; }
-.error-banner { display: flex; align-items: center; gap: 9px; padding: 10px 14px; margin: 15px 43px 0; color: #b56e7a; background: #fff1f2; border: 1px solid #fce2e5; border-radius: 9px; font-size: 11px; }
-.error-banner > span { flex: 1; }
+.error-banner { display: flex; align-items: center; gap: 9px; padding: 10px 14px; margin: 15px 43px 0; color: #b56e7a; background: #fff1f2; border: 1px solid #fce2e5; border-radius: 9px; font-size: 11px; line-height: 1.5; }
+.error-banner > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .error-banner .icon-button { color: #bf7a85; }
 .mobile-menu-button, .mobile-backdrop { display: none; }
 
@@ -319,11 +320,13 @@
   .topbar h1 { font-size: 15px; }
   .today-label { display: none; }
   .page-content { padding: 24px 15px 38px; }
-  .welcome-row { align-items: flex-start; margin-bottom: 20px; }
-  .welcome-row h2 { max-width: 255px; font-size: 19px; line-height: 1.35; }
+  .welcome-row { align-items: stretch; flex-direction: column; gap: 13px; margin-bottom: 20px; }
+  .welcome-row h2 { max-width: none; font-size: 19px; line-height: 1.35; }
   .welcome-row p { max-width: 245px; font-size: 10px; }
-  .welcome-row > .button { align-self: flex-end; min-height: 34px; padding: 0 9px; font-size: 9px; }
-  .welcome-row > .button svg { width: 15px; }
+  .welcome-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .welcome-actions .button { width: 100%; min-height: 40px; gap: 4px; padding: 0 5px; font-size: 9px; white-space: normal; }
+  .welcome-actions .button svg { width: 14px; flex: 0 0 14px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
   .stat-card { padding: 13px 12px; }
   .stat-label { font-size: 8px; letter-spacing: .5px; }

@@ -32,6 +32,7 @@ import type {
   TransactionRow,
 } from './types'
 import { initialDate, today } from './constants'
+import { errorMessage } from './utils/errorMessage'
 import './App.css'
 
 export default function App() {
@@ -98,7 +99,7 @@ export default function App() {
       await refresh()
       setEventDialog(null)
     } catch (saveError: unknown) {
-      setOperationError(saveError instanceof Error ? saveError.message : 'Không thể lưu lịch trình.')
+      setOperationError(errorMessage(saveError, 'Không thể lưu lịch trình.'))
     } finally {
       setBusy(false)
     }
@@ -111,7 +112,7 @@ export default function App() {
     try {
       await setEventCompleted(event.id, !event.is_completed)
     } catch (toggleError: unknown) {
-      setOperationError(toggleError instanceof Error ? toggleError.message : 'Không thể cập nhật lịch trình.')
+      setOperationError(errorMessage(toggleError, 'Không thể cập nhật lịch trình.'))
       await refresh()
     }
   }
@@ -123,7 +124,7 @@ export default function App() {
       setEvents((current) => current.filter((item) => item.id !== event.id))
       setEventDialog(null)
     } catch (deleteError: unknown) {
-      setOperationError(deleteError instanceof Error ? deleteError.message : 'Không thể xóa lịch trình.')
+      setOperationError(errorMessage(deleteError, 'Không thể xóa lịch trình.'))
     }
   }
 
@@ -141,7 +142,7 @@ export default function App() {
       await refresh()
       setTransactionDialog(null)
     } catch (saveError: unknown) {
-      setOperationError(saveError instanceof Error ? saveError.message : 'Không thể lưu giao dịch.')
+      setOperationError(errorMessage(saveError, 'Không thể lưu giao dịch.'))
     } finally {
       setBusy(false)
     }
@@ -154,7 +155,7 @@ export default function App() {
       setTransactions((current) => current.filter((item) => item.id !== transaction.id))
       setTransactionDialog(null)
     } catch (deleteError: unknown) {
-      setOperationError(deleteError instanceof Error ? deleteError.message : 'Không thể xóa giao dịch.')
+      setOperationError(errorMessage(deleteError, 'Không thể xóa giao dịch.'))
     }
   }
 
@@ -162,7 +163,7 @@ export default function App() {
     try {
       await signOutUser()
     } catch (signOutError: unknown) {
-      setOperationError(signOutError instanceof Error ? signOutError.message : 'Không thể đăng xuất.')
+      setOperationError(errorMessage(signOutError, 'Không thể đăng xuất.'))
     }
   }
 
@@ -197,7 +198,6 @@ export default function App() {
       >
         {section === 'overview' && (
           <DashboardPage
-            greetingName={userName}
             month={financeMonth}
             todayEvents={todayEvents}
             upcomingEvents={upcomingEvents}

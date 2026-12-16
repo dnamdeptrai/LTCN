@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CalendarDays, LoaderCircle } from 'lucide-react'
 import { signInWithPassword } from '../../services/authService'
+import { errorMessage } from '../../utils/errorMessage'
 
 export function LoginPage() {
   const [email, setEmail] = useState('')
@@ -15,7 +16,7 @@ export function LoginPage() {
     try {
       await signInWithPassword(email.trim(), password)
     } catch (signInError: unknown) {
-      setError(signInError instanceof Error ? signInError.message : 'Không thể đăng nhập.')
+      setError(errorMessage(signInError, 'Không thể đăng nhập.'))
     } finally {
       setBusy(false)
     }

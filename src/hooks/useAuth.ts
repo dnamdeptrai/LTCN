@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getCurrentUser, getSessionExpiresAt, signOutUser, subscribeToAuthChanges } from '../services/authService'
 import type { AuthUser } from '../types'
+import { errorMessage } from '../utils/errorMessage'
 
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -17,7 +18,7 @@ export function useAuth() {
         if (active) setUser(currentUser)
       })
       .catch((authError: unknown) => {
-        if (active) setError(authError instanceof Error ? authError.message : 'Không thể kiểm tra phiên đăng nhập.')
+        if (active) setError(errorMessage(authError, 'Không thể kiểm tra phiên đăng nhập.'))
       })
       .finally(() => {
         if (active) setIsReady(true)
@@ -38,7 +39,7 @@ export function useAuth() {
       const remaining = expiresAt - Date.now()
       if (remaining <= 0) {
         void signOutUser().catch((signOutError: unknown) => {
-          setError(signOutError instanceof Error ? signOutError.message : 'Không thể kết thúc phiên đăng nhập.')
+          setError(errorMessage(signOutError, 'Không thể kết thúc phiên đăng nhập.'))
         })
         return
       }
