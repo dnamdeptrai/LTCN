@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   addDays,
   addMonths,
-  addWeeks,
   format,
   parseISO,
 } from 'date-fns'
@@ -23,7 +22,6 @@ import { createEvent, removeEvent, setEventCompleted, updateEvent } from './serv
 import { createTransaction, removeTransaction, updateTransaction } from './services/transactionService'
 import { signOutUser } from './services/authService'
 import type {
-  CalendarView,
   EventDraft,
   EventRow,
   Section,
@@ -34,6 +32,8 @@ import type {
 import { initialDate, today } from './constants'
 import { errorMessage } from './utils/errorMessage'
 import './App.css'
+
+const currentMonth = format(initialDate, 'yyyy-MM')
 
 export default function App() {
   const { user, isReady: authReady, error: authError } = useAuth()
@@ -49,18 +49,17 @@ export default function App() {
 
   const [section, setSection] = useState<Section>('overview')
   const [activeDate, setActiveDate] = useState(initialDate)
-  const [calendarView, setCalendarView] = useState<CalendarView>('month')
-  const [financeMonth, setFinanceMonth] = useState(format(initialDate, 'yyyy-MM'))
+  const [financeMonth, setFinanceMonth] = useState(currentMonth)
   const [eventDialog, setEventDialog] = useState<{ event?: EventRow; date?: Date } | null>(null)
   const [transactionDialog, setTransactionDialog] = useState<TransactionDialogState | null>(null)
   const [busy, setBusy] = useState(false)
   const [operationError, setOperationError] = useState('')
 
-  const selectedTransactions = useMemo(
-    () => transactions.filter((transaction) => transaction.date.startsWith(financeMonth)),
-    [transactions, financeMonth],
+  const currentMonthTransactions = useMemo(
+    () => transactions.filter((transaction) => transaction.date.startsWith(currentMonth)),
+    [transactions],
   )
-  const { totals, savings, savingsRate } = useFinanceSummary(selectedTransactions)
+  const { totals, savings, savingsRate } = useFinanceSummary(currentMonthTransactions)
   const todayEvents = useMemo(() => events
     .filter((event) => event.date === today)
     .sort((a, b) => a.start_time.localeCompare(b.start_time)), [events])
@@ -168,11 +167,7 @@ export default function App() {
   }
 
   function moveCalendar(direction: number) {
-    setActiveDate(calendarView === 'day'
-      ? addDays(activeDate, direction)
-      : calendarView === 'week'
-        ? addWeeks(activeDate, direction)
-        : addMonths(activeDate, direction))
+    setActiveDate(addMonths(activeDate, direction))
   }
 
   if (!supabase) return <ConfigurationScreen />
@@ -198,10 +193,10 @@ export default function App() {
       >
         {section === 'overview' && (
           <DashboardPage
-            month={financeMonth}
+            month={currentMonth}
             todayEvents={todayEvents}
             upcomingEvents={upcomingEvents}
-            transactions={selectedTransactions}
+            transactions={currentMonthTransactions}
             income={totals.income}
             expense={totals.expense}
             savings={savings}
@@ -221,9 +216,7 @@ export default function App() {
           <CalendarPage
             events={events}
             activeDate={activeDate}
-            view={calendarView}
             onDateChange={setActiveDate}
-            onViewChange={setCalendarView}
             onMove={moveCalendar}
             onOpenEvent={openEvent}
             onToggleEvent={(event) => void toggleEvent(event)}
