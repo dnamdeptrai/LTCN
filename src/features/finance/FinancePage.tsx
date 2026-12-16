@@ -17,7 +17,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { chartColors } from '../../constants'
+import { chartColors, today } from '../../constants'
 import { EmptyState } from '../../components/EmptyState'
 import { StatCard } from '../../components/StatCard'
 import type { TransactionRow } from '../../types'
@@ -116,6 +116,9 @@ export function FinancePage({
   const monthDate = selectedMonth ? parseISO(`${selectedMonth}-01`) : new Date(year, 0, 1)
   const reportLabel = selectedMonth ? format(monthDate, 'MMMM yyyy', { locale: vi }) : String(year)
   const selectedDayTransactions = selectedDate ? summaries.transactionsByDay.get(selectedDate) ?? [] : []
+  const todayTransactions = transactions.filter((transaction) => transaction.date === today)
+  const todayIncomeTransactions = todayTransactions.filter((transaction) => transaction.type === 'income')
+  const todayExpenseTransactions = todayTransactions.filter((transaction) => transaction.type === 'expense')
   const monthDays = selectedMonth
     ? Array.from({ length: getDaysInMonth(monthDate) }, (_, index) => format(addDays(monthDate, index), 'yyyy-MM-dd'))
     : []
@@ -148,7 +151,7 @@ export function FinancePage({
       <section className="finance-heading-row">
         <div>
           <div className="eyebrow">{selectedMonth ? 'CHI TIẾT THU CHI' : 'BỨC TRANH TÀI CHÍNH'}</div>
-          <h2>{selectedMonth ? reportLabel : `Tổng quan năm ${year}`}</h2>
+          <h2>{selectedMonth ? reportLabel : 'Ngày'}</h2>
           {selectedMonth && (
             <button className="finance-back-button" onClick={returnToYear}>
               <ArrowLeft size={14} /> Xem 12 tháng của năm {year}
@@ -162,19 +165,56 @@ export function FinancePage({
         </div>
       </section>
 
-      <section className="stat-grid finance-stats">
-        <StatCard label={`TỔNG THU ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${totals.count ? reportTransactions.filter((item) => item.type === 'income').length : 0} khoản thu`} />
-        <StatCard label={`TỔNG CHI ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${reportTransactions.filter((item) => item.type === 'expense').length} khoản chi`} />
-        <StatCard label="TIẾT KIỆM CÒN LẠI" value={money(savings)} icon={<Wallet size={18} />} tone={savings < 0 ? 'rose' : 'blue'} footnote={savings < 0 ? 'Chi tiêu vượt quá thu nhập' : 'Tổng thu trừ tổng chi'} />
-        <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${savingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={totals.income ? `So với tổng thu ${selectedMonth ? 'tháng' : 'năm'}` : 'Chưa có khoản thu'} />
-      </section>
-
-      {savings < 0 && (
-        <div className="budget-alert">
-          <TrendingDown size={17} />
-          <span>{selectedMonth ? 'Tháng này' : 'Năm nay'} bạn đã chi nhiều hơn thu <strong>{money(Math.abs(savings))}</strong>. Cùng xem lại một vài khoản nhé.</span>
+      <section className="finance-overview-top">
+        <div className="finance-top-left">
+          <div className="stat-grid finance-stats finance-top-stats">
+            <StatCard label={`TỔNG THU ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.income)} icon={<TrendingUp size={18} />} tone="green" footnote={`${reportTransactions.filter((item) => item.type === 'income').length} khoản thu`} />
+            <StatCard label={`TỔNG CHI ${selectedMonth ? 'THÁNG' : 'NĂM'}`} value={money(totals.expense)} icon={<TrendingDown size={18} />} tone="rose" footnote={`${reportTransactions.filter((item) => item.type === 'expense').length} khoản chi`} />
+            <StatCard label="TIẾT KIỆM CÒN LẠI" value={money(savings)} icon={<Wallet size={18} />} tone={savings < 0 ? 'rose' : 'blue'} footnote={savings < 0 ? 'Chi tiêu vượt quá thu nhập' : 'Tổng thu trừ tổng chi'} />
+            <StatCard label="TỶ LỆ TIẾT KIỆM" value={`${savingsRate.toFixed(1)}%`} icon={<Coins size={18} />} tone="violet" footnote={totals.income ? `So với tổng thu ${selectedMonth ? 'tháng' : 'năm'}` : 'Chưa có khoản thu'} />
+          </div>
+          {savings < 0 && (
+            <div className="budget-alert">
+              <TrendingDown size={17} />
+              <span>{selectedMonth ? 'Tháng này' : 'Năm nay'} bạn đã chi nhiều hơn thu <strong>{money(Math.abs(savings))}</strong>.</span>
+            </div>
+          )}
         </div>
-      )}
+
+        <section className="panel finance-today-panel">
+          <div className="panel-heading">
+            <div>
+              <span className="eyebrow">GIAO DỊCH TRONG NGÀY</span>
+              <h3>Thu chi hôm nay</h3>
+              <span className="finance-today-date">{format(parseISO(today), 'EEEE, dd MMMM yyyy', { locale: vi })}</span>
+            </div>
+            <div className="panel-heading-actions">
+              <button className="button button-income" onClick={() => onAddTransaction('income')}><Plus size={14} /> Thêm khoản thu</button>
+              <button className="button button-expense" onClick={() => onAddTransaction('expense')}><Plus size={14} /> Thêm khoản chi</button>
+            </div>
+          </div>
+          <div className="finance-today-columns">
+            <div className="finance-today-column">
+              <h4 className="income-heading">Các khoản thu</h4>
+              {todayIncomeTransactions.length ? todayIncomeTransactions.map((transaction) => (
+                <button className="finance-today-item income" key={transaction.id} onClick={() => onEditTransaction(transaction)}>
+                  <span><strong>{transaction.category}</strong>{transaction.note && <small>{transaction.note}</small>}</span>
+                  <strong>+{money(Number(transaction.amount))}</strong>
+                </button>
+              )) : <p className="finance-today-empty">Chưa có khoản thu hôm nay</p>}
+            </div>
+            <div className="finance-today-column">
+              <h4 className="expense-heading">Các khoản chi</h4>
+              {todayExpenseTransactions.length ? todayExpenseTransactions.map((transaction) => (
+                <button className="finance-today-item expense" key={transaction.id} onClick={() => onEditTransaction(transaction)}>
+                  <span><strong>{transaction.category}</strong>{transaction.note && <small>{transaction.note}</small>}</span>
+                  <strong>−{money(Number(transaction.amount))}</strong>
+                </button>
+              )) : <p className="finance-today-empty">Chưa có khoản chi hôm nay</p>}
+            </div>
+          </div>
+        </section>
+      </section>
 
       {selectedMonth ? (
         <section className="panel finance-days-panel">
