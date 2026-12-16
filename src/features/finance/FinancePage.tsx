@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react'
 import { addDays, format, getDay, getDaysInMonth, parseISO } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import {
-  ArrowDownLeft,
-  ArrowDownRight,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -11,7 +9,6 @@ import {
   ChevronRight,
   Coins,
   Plus,
-  Settings2,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -101,19 +98,20 @@ export function FinancePage({
     [selectedMonth, transactions],
   )
   const reportTransactions = selectedMonth ? monthTransactions : yearTransactions
-  const totals = useMemo(() => summarize(reportTransactions), [reportTransactions])
+  const selectedDayTransactions = selectedDate ? summaries.transactionsByDay.get(selectedDate) ?? [] : []
+  const reportTransactionsForChart = selectedDate ? selectedDayTransactions : reportTransactions
+  const totals = useMemo(() => summarize(reportTransactionsForChart), [reportTransactionsForChart])
   const expenseBreakdown = useMemo(() => {
-    const grouped = reportTransactions
+    const grouped = reportTransactionsForChart
       .filter((transaction) => transaction.type === 'expense')
       .reduce<Record<string, number>>((result, transaction) => {
         result[transaction.category] = (result[transaction.category] ?? 0) + Number(transaction.amount)
         return result
       }, {})
     return Object.entries(grouped).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value)
-  }, [reportTransactions])
+  }, [reportTransactionsForChart])
   const monthDate = selectedMonth ? parseISO(`${selectedMonth}-01`) : new Date(year, 0, 1)
   const reportLabel = selectedMonth ? format(monthDate, 'MMMM yyyy', { locale: vi }) : String(year)
-  const selectedDayTransactions = selectedDate ? summaries.transactionsByDay.get(selectedDate) ?? [] : []
   const todayTransactions = transactions.filter((transaction) => transaction.date === today)
   const todayIncomeTransactions = todayTransactions.filter((transaction) => transaction.type === 'income')
   const todayExpenseTransactions = todayTransactions.filter((transaction) => transaction.type === 'expense')
@@ -175,7 +173,6 @@ export function FinancePage({
         <section className="panel finance-today-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">GIAO DỊCH TRONG NGÀY</span>
               <h3>Thu chi hôm nay</h3>
             </div>
             <div className="panel-heading-actions">
@@ -209,23 +206,26 @@ export function FinancePage({
       {selectedMonth ? (
         <section className="panel finance-days-panel">
           <div className="panel-heading">
-            <h3>{reportLabel}</h3>
-            <button className="finance-back-button" onClick={returnToYear}>
-              <ArrowLeft size={14} /> quay lại
-            </button>
+            {selectedDate ? (
+              <>
+                <button className="finance-back-title" onClick={() => setSelectedDate(null)} aria-label="Quay lại lịch tháng">
+                  <ArrowLeft size={17} /> {format(parseISO(selectedDate), 'EEEE, dd MMMM yyyy', { locale: vi })}
+                </button>
+                <span className="finance-day-count">{selectedDayTransactions.length} giao dịch</span>
+              </>
+            ) : (
+              <button className="finance-back-title" onClick={returnToYear} aria-label={`Quay lại danh sách 12 tháng năm ${year}`}>
+                <ArrowLeft size={17} /> {reportLabel}
+              </button>
+            )}
           </div>
           {selectedDate && (
             <div className="finance-day-details">
-              <button className="finance-back-button" onClick={() => setSelectedDate(null)}>
-                <ArrowLeft size={14} /> Quay lại chọn ngày
-              </button>
-              <div className="panel-heading">
-                <div><span className="eyebrow">GIAO DỊCH TRONG NGÀY</span><h3>{format(parseISO(selectedDate), 'EEEE, dd MMMM yyyy', { locale: vi })}</h3></div>
-                <span className="chart-caption">{selectedDayTransactions.length} giao dịch</span>
-              </div>
               {selectedDayTransactions.length ? (
                 <TransactionTable
                   transactions={selectedDayTransactions}
+                  showDaySummary={false}
+                  showDateColumn={false}
                   onEdit={onEditTransaction}
                   onDelete={onDeleteTransaction}
                 />
@@ -297,8 +297,8 @@ export function FinancePage({
       <section className="finance-analysis">
         <div className="panel chart-panel">
           <div className="panel-heading">
-            <div><span className="eyebrow">CHI TIÊU THEO DANH MỤC</span><h3>Tiền đi đâu nhỉ?</h3></div>
-            <span className="chart-caption">{reportLabel}</span>
+            <h3>Chi tiêu theo danh mục</h3>
+            {!selectedDate && <span className="chart-caption">{reportLabel}</span>}
           </div>
           {expenseBreakdown.length ? (
             <div className="chart-content">
@@ -329,23 +329,6 @@ export function FinancePage({
           )}
         </div>
 
-        <div className="panel quick-add-panel">
-          <div className="panel-heading">
-            <div><span className="eyebrow">THÊM NHANH</span><h3>Ghi lại một khoản</h3></div>
-            <Settings2 size={18} className="muted-icon" />
-          </div>
-          <button className="quick-add-option income-option" onClick={() => onAddTransaction('income')}>
-            <span><ArrowDownLeft size={18} /></span>
-            <div><strong>Thêm khoản thu</strong></div>
-            <Plus size={17} />
-          </button>
-          <button className="quick-add-option expense-option" onClick={() => onAddTransaction('expense')}>
-            <span><ArrowDownRight size={18} /></span>
-            <div><strong>Thêm khoản chi</strong></div>
-            <Plus size={17} />
-          </button>
-          <div className="savings-note"><Coins size={17} /><span><strong>Tiết kiệm = Thu nhập − Chi tiêu</strong></span></div>
-        </div>
       </section>
     </div>
   )

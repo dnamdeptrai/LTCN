@@ -1,6 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { format } from 'date-fns'
-import { vi } from 'date-fns/locale'
 import {
   CalendarDays,
   CircleHelp,
@@ -11,7 +9,6 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { initialDate } from '../constants'
 import type { Section } from '../types'
 
 type Props = {
@@ -75,7 +72,6 @@ export function AppShell({
             <button className="mobile-menu-button icon-button" aria-label="Mở menu" onClick={() => setMenuOpen(true)}><Menu size={19} /></button>
             <div><span className="breadcrumb">Không gian của bạn <span>/</span> {title}</span><h1>{title}</h1></div>
           </div>
-          <div className="topbar-actions"><span className="today-label"><span className="online-dot" /> {format(initialDate, 'EEEE, dd MMMM', { locale: vi })}</span></div>
         </header>
         {error && (
           <div className="error-banner" role="alert">
