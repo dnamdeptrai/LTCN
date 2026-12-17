@@ -18,15 +18,17 @@ npm run dev
 
 1. Tạo một dự án Supabase.
 2. Trong SQL Editor, chạy nội dung `supabase/migrations/20261216000000_initial_schema.sql`.
-3. Thêm duy nhất email cá nhân vào allowlist:
+3. Chạy tiếp `supabase/migrations/20261217000000_expire_past_events.sql` để tự động xóa lịch trình đã qua hơn 10 ngày.
+   Migration này dọn các lịch cũ ngay khi chạy, sau đó chạy hằng ngày lúc 01:00 giờ Việt Nam. Chỉ dữ liệu trong bảng `events` bị xóa; giao dịch thu chi không bị ảnh hưởng.
+4. Thêm duy nhất email cá nhân vào allowlist:
 
    ```sql
    insert into public.allowed_users (email) values ('ban@example.com');
    ```
 
-4. Trong **Authentication → Users**, tạo tài khoản với email allowlist và đặt mật khẩu. Với tài khoản đã tồn tại, cập nhật/đặt mật khẩu trong Supabase Auth. Tắt **Allow new users to sign up**; chỉ tài khoản đã tạo và nằm trong allowlist mới dùng được.
-5. Đăng nhập trong ứng dụng bằng email và mật khẩu vừa tạo.
-6. Sao chép Project URL và publishable/anon key từ **Project Settings → API** vào `.env`:
+5. Trong **Authentication → Users**, tạo tài khoản với email allowlist và đặt mật khẩu. Với tài khoản đã tồn tại, cập nhật/đặt mật khẩu trong Supabase Auth. Tắt **Allow new users to sign up**; chỉ tài khoản đã tạo và nằm trong allowlist mới dùng được.
+6. Đăng nhập trong ứng dụng bằng email và mật khẩu vừa tạo.
+7. Sao chép Project URL và publishable/anon key từ **Project Settings → API** vào `.env`:
 
    ```dotenv
    VITE_SUPABASE_URL=https://your-project.supabase.co
